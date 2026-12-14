@@ -1,9 +1,10 @@
 # generated / heavy files
-build/node_modules/
-build/index.html
-build/package-lock.json
-build/fonts/raw.css
-build/noise.b64
+studio/node_modules/
+studio/segments/
+studio/index.html
+studio/package-lock.json
+studio/fonts/raw.css
+studio/noise.b64
 assets/
 *.wav
 *.mp4

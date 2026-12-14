@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>GAL Nebrodi Plus — video</title>
+<style>
+{{FONTS}}
+:root{
+  --primary:#15803D; --secondary:#059669; --accent:#D97706; --accent-2:#F59E0B;
+  --bg-0:#03110B; --bg-1:#06201A; --bg-2:#0B3B24;
+  --fg:#F0FDF4; --fg-muted:#A7C4B5; --line:rgba(240,253,244,.16);
+  --font-h:'Outfit',sans-serif; --font-b:'WorkSans','Work Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg-0)}
+body{font-family:var(--font-b);color:var(--fg);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#stage{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 70% 20%,#0B3324 0%,#06201A 45%,#03110B 100%)}
+.layer{position:absolute;inset:0}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden}
+.eyebrow{font-family:var(--font-h);font-weight:600;font-size:22px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent-2);display:flex;align-items:center;gap:18px}
+.eyebrow .bar{display:inline-block;width:56px;height:2px;background:var(--accent-2);transform-origin:left}
+h1,h2,h3{font-family:var(--font-h);font-weight:700;letter-spacing:-.02em;line-height:1.02}
+h2{font-size:84px}
+h3{font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+p{font-size:28px;line-height:1.5;color:var(--fg-muted)}
+.ic svg{width:100%;height:100%;display:block}
+.src{position:absolute;right:72px;bottom:96px;font-size:16px;letter-spacing:.04em;color:rgba(167,196,181,.7)}
+.amber{color:var(--accent-2)}
+
+/* ---------- landscape ---------- */
+#land{position:absolute;inset:0}
+#land svg{position:absolute;inset:0;width:1920px;height:1080px}
+#dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,17,11,.94) 0%,rgba(3,17,11,.86) 60%,rgba(3,17,11,.7) 100%);opacity:0}
+#grain{position:absolute;inset:-20px;background-image:url(data:image/png;base64,{{NOISE}});background-size:512px 512px;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
+#vignette{position:absolute;inset:0;background:radial-gradient(130% 100% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+#particles{position:absolute;inset:0}
+#particles i{position:absolute;left:0;top:0;width:6px;height:6px;border-radius:50%;background:#FDE68A;box-shadow:0 0 12px 3px rgba(253,230,138,.55)}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;opacity:0;pointer-events:none}
+#hud .brand{position:absolute;left:72px;top:56px;display:flex;align-items:center;gap:14px;font-family:var(--font-h);font-weight:700;font-size:22px;letter-spacing:.22em}
+#hud .brand .ic{width:30px;height:30px;color:var(--accent-2)}
+#hud .count{position:absolute;right:72px;top:56px;font-family:var(--font-h);font-weight:500;font-size:22px;letter-spacing:.18em;color:var(--fg-muted)}
+#hud .count b{color:var(--fg);font-weight:700}
+#hud .chap{position:absolute;left:72px;bottom:44px;font-family:var(--font-h);font-size:20px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-muted)}
+#hud .track{position:absolute;left:72px;right:72px;bottom:28px;height:2px;background:rgba(240,253,244,.12)}
+#hud .track i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,var(--secondary),var(--accent-2));transform-origin:left;transform:scaleX(0)}
+
+/* ---------- wipe ---------- */
+#wipe{position:absolute;inset:0;pointer-events:none;z-index:50}
+#wipe div{position:absolute;top:-10%;bottom:-10%;left:-25%;width:150%}
+#wipe .w1{background:var(--accent)}
+#wipe .w2{background:linear-gradient(90deg,#0B3B24,#06201A)}
+
+/* ---------- S1 intro ---------- */
+#s1 .wrap{position:absolute;left:0;right:0;top:250px;text-align:center}
+#s1 .eyebrow{justify-content:center}
+#s1 h1{font-size:176px;font-weight:800;margin-top:34px;letter-spacing:-.035em;perspective:800px}
+#s1 h1 .ch{display:inline-block;transform-origin:50% 100%}
+#s1 h1 .plus{color:var(--accent-2)}
+#s1 .tag{font-family:var(--font-h);font-weight:400;font-size:40px;color:#E7F5EC;margin-top:30px;letter-spacing:.005em}
+#s1 .tag em{font-style:normal;color:var(--accent-2)}
+
+/* ---------- S2 territorio ---------- */
+#s2 .mapbox{position:absolute;left:0;top:0;width:1060px;height:1080px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent 100%)}
+#s2 svg.map{position:absolute;left:90px;top:150px;width:900px;height:780px;overflow:visible}
+#s2 .isl{fill:url(#landFill);stroke:#6EE7B7;stroke-width:1.6;stroke-linejoin:round}
+#s2 .sea-label{font-family:var(--font-h);font-size:15px;letter-spacing:.4em;fill:rgba(167,196,181,.75);text-transform:uppercase}
+#s2 .mk-label{font-family:var(--font-h);font-weight:600;font-size:15px;fill:#F0FDF4;paint-order:stroke;stroke:#03110B;stroke-width:4px;stroke-linejoin:round}
+#s2 .mk-sub{font-family:var(--font-b);font-size:11px;fill:#CFE3D8;paint-order:stroke;stroke:#03110B;stroke-width:3px;stroke-linejoin:round}
+#s2 .right{position:absolute;left:1080px;top:170px;width:780px}
+#s2 h2{font-size:62px;margin-top:24px}
+#s2 .stats{margin-top:44px}
+#s2 .stat{display:flex;align-items:center;gap:24px;padding:24px 0;border-top:1px solid var(--line)}
+#s2 .stat .n{font-family:var(--font-h);font-weight:700;font-size:92px;line-height:1;min-width:410px;letter-spacing:-.03em}
+#s2 .stat .l{font-size:28px;color:var(--fg-muted);line-height:1.35}
+#s2 .stat .l b{color:var(--fg);font-weight:500;display:block;font-size:30px}
+
+/* ---------- S3 GAL ---------- */
+#s3 .head{position:absolute;left:0;right:0;top:150px;text-align:center}
+#s3 .eyebrow{justify-content:center}
+#s3 h2{margin-top:26px;font-size:76px}
+#s3 .head p{max-width:1180px;margin:26px auto 0}
+#s3 .cards{position:absolute;left:210px;right:210px;top:520px;display:flex;gap:48px}
+.card{flex:1;background:linear-gradient(180deg,rgba(240,253,244,.07),rgba(240,253,244,.025));border:1px solid var(--line);border-radius:28px;padding:38px 40px}
+.card .ic{width:60px;height:60px;color:var(--accent-2);margin-bottom:22px}
+.card h3{color:var(--fg)}
+.card p{font-size:24px;margin-top:10px;line-height:1.45}
+#s3 svg.links{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#s3 .pill{position:absolute;left:50%;top:880px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;background:var(--primary);color:#fff;border-radius:999px;padding:22px 44px;font-family:var(--font-h);font-weight:600;font-size:32px;white-space:nowrap;box-shadow:0 20px 60px rgba(21,128,61,.45)}
+#s3 .pill .ic{width:36px;height:36px}
+
+/* ---------- S4 storia ---------- */
+#s4 .head{position:absolute;left:72px;top:150px}
+#s4 h2{margin-top:22px;font-size:72px}
+#s4 .rail{position:absolute;left:0;top:0;height:1080px;width:4800px}
+#s4 .line-bg{position:absolute;left:0;top:520px;height:2px;width:4800px;background:rgba(240,253,244,.12)}
+#s4 .line-fg{position:absolute;left:0;top:519px;height:4px;width:4800px;background:linear-gradient(90deg,var(--secondary),var(--accent-2));transform-origin:left;transform:scaleX(0)}
+#s4 .node{position:absolute;top:0;width:500px}
+#s4 .node .dot{position:absolute;left:0;top:507px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--bg-1);border:4px solid var(--accent-2);box-shadow:0 0 0 10px rgba(245,158,11,.14)}
+#s4 .node .yr{position:absolute;left:-6px;top:380px;font-family:var(--font-h);font-weight:800;font-size:104px;letter-spacing:-.04em;line-height:1;color:var(--fg);white-space:nowrap}
+#s4 .node .txt{position:absolute;left:0;top:590px;width:470px}
+#s4 .node h3{font-size:38px;color:var(--accent-2)}
+#s4 .node p{font-size:25px;margin-top:14px;line-height:1.5;color:#CFE3D8}
+
+/* ---------- S5 cibo ---------- */
+#s5 .left{position:absolute;left:72px;top:170px;width:800px}
+#s5 h2{margin-top:24px;font-size:76px}
+#s5 .left p{margin-top:28px}
+#s5 .tiles{position:absolute;left:960px;top:170px;width:888px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px}
+.tile{background:linear-gradient(180deg,rgba(240,253,244,.08),rgba(240,253,244,.02));border:1px solid var(--line);border-radius:28px;padding:34px 30px 30px}
+.tile .n{font-family:var(--font-h);font-weight:800;font-size:88px;line-height:1;letter-spacing:-.04em}
+.tile .n small{font-size:48px;font-weight:700}
+.tile .l{margin-top:16px;font-size:23px;line-height:1.4;color:var(--fg-muted)}
+.tile .l b{color:var(--fg);font-weight:500}
+#s5 .badges{position:absolute;left:72px;right:72px;top:640px;display:flex;gap:32px}
+.badge{flex:1;display:flex;gap:28px;align-items:flex-start;padding:34px 38px;border-radius:28px;background:rgba(21,128,61,.16);border:1px solid rgba(110,231,183,.25)}
+.badge .ic{flex:none;width:72px;height:72px;padding:14px;border-radius:20px;background:var(--accent);color:#1C1206}
+.badge h3{font-size:36px}
+.badge p{font-size:24px;margin-top:8px;line-height:1.45}
+#s5 .note{position:absolute;left:72px;top:900px;font-size:20px;color:rgba(167,196,181,.85);letter-spacing:.01em}
+
+/* ---------- S6 energia ---------- */
+#s6 svg.net{position:absolute;left:40px;top:90px;width:960px;height:900px}
+#s6 .right{position:absolute;left:1030px;top:170px;width:820px}
+#s6 h2{margin-top:24px;font-size:80px}
+#s6 .right>p{margin-top:26px}
+#s6 .big{display:flex;gap:30px;align-items:center;margin-top:44px;padding:30px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#s6 .big .n{font-family:var(--font-h);font-weight:800;font-size:140px;line-height:.9;letter-spacing:-.05em;color:var(--accent-2)}
+#s6 .big .l{font-size:27px;line-height:1.4;color:var(--fg-muted)}
+#s6 .big .l b{display:block;color:var(--fg);font-weight:500;font-size:31px}
+#s6 .card{margin-top:34px;display:flex;gap:26px;align-items:center;padding:28px 34px}
+#s6 .card .ic{margin:0;width:56px;height:56px;flex:none}
+#s6 .card h3{font-size:30px}
+#s6 .card p{margin-top:4px;font-size:22px}
+
+/* ---------- S7 comunità ---------- */
+#s7 .head{position:absolute;left:72px;right:72px;top:150px}
+#s7 h2{margin-top:24px;font-size:76px;max-width:1500px}
+#s7 .cols{position:absolute;left:72px;right:72px;top:470px;display:flex;gap:36px}
+#s7 .card{display:flex;flex-direction:column;min-height:470px;padding:42px 42px}
+#s7 .card .kpi{margin-top:auto;padding-top:28px;border-top:1px solid var(--line);display:flex;gap:30px}
+#s7 .kpi div{flex:1}
+#s7 .kpi .n{font-family:var(--font-h);font-weight:800;font-size:62px;line-height:1;letter-spacing:-.03em;color:var(--fg)}
+#s7 .minis .ic{display:block;width:52px;height:52px;color:var(--accent-2)}
+#s7 .kpi .u{font-size:20px;color:var(--fg-muted);margin-top:8px;line-height:1.3}
+
+/* ---------- S8 futuro ---------- */
+#s8 .left{position:absolute;left:72px;top:160px;width:1000px}
+#s8 h2{margin-top:24px;font-size:104px;letter-spacing:-.035em}
+#s8 h2 span{color:var(--accent-2)}
+#s8 .left p{margin-top:30px;max-width:900px}
+#s8 .money{position:absolute;left:1180px;top:170px;width:670px;height:470px;border-radius:36px;background:linear-gradient(150deg,#15803D 0%,#0B5A2C 60%,#07401F 100%);padding:48px 52px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.4)}
+#s8 .money .k{font-family:var(--font-h);font-weight:600;font-size:22px;letter-spacing:.28em;text-transform:uppercase;color:#D1FAE5}
+#s8 .money .n{font-family:var(--font-h);font-weight:800;font-size:250px;line-height:.9;letter-spacing:-.06em;margin-top:26px;color:#fff}
+#s8 .money .n small{font-size:64px;letter-spacing:-.02em;font-weight:700;margin-left:12px}
+#s8 .money .l{font-size:25px;color:#D1FAE5;margin-top:22px;line-height:1.4}
+#s8 .money .ring{position:absolute;right:-120px;top:-120px;width:380px;height:380px;border-radius:50%;border:2px solid rgba(255,255,255,.16)}
+#s8 .money .ring.r2{right:-60px;top:-60px;width:260px;height:260px}
+#s8 .chips{position:absolute;left:72px;right:300px;top:690px;display:flex;flex-wrap:wrap;gap:20px}
+.chip{display:flex;align-items:center;gap:16px;padding:20px 30px;border-radius:999px;border:1px solid rgba(110,231,183,.35);background:rgba(21,128,61,.18);font-family:var(--font-h);font-size:28px;font-weight:500}
+.chip .ic{width:32px;height:32px;color:var(--accent-2)}
+#s8 .quote{position:absolute;left:72px;top:905px;font-family:var(--font-h);font-weight:300;font-size:46px;letter-spacing:-.01em;color:#E7F5EC}
+#s8 .quote b{font-weight:600;color:var(--accent-2)}
+
+/* ---------- S9 outro ---------- */
+#s9 .wrap{position:absolute;left:0;right:0;top:270px;text-align:center}
+#s9 .eyebrow{justify-content:center}
+#s9 h1{font-size:150px;font-weight:800;letter-spacing:-.035em;margin-top:30px}
+#s9 h1 span{color:var(--accent-2)}
+#s9 .meta{margin-top:34px;display:flex;justify-content:center;gap:40px;font-family:var(--font-h);font-size:32px;color:#E7F5EC}
+#s9 .meta span{display:flex;align-items:center;gap:14px}
+#s9 .meta .ic{width:32px;height:32px;color:var(--accent-2)}
+#s9 .foot{position:absolute;left:0;right:0;bottom:60px;text-align:center;font-size:18px;color:rgba(231,245,236,.75);letter-spacing:.03em}
+#fade{position:absolute;inset:0;background:#000;opacity:1;z-index:60}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="land">
+    <svg viewBox="0 0 1920 1080" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#03130D"/>
+          <stop offset=".45" stop-color="#0A3326"/>
+          <stop offset=".72" stop-color="#5E6B3A"/>
+          <stop offset=".86" stop-color="#E29A45"/>
+          <stop offset="1" stop-color="#F6C779"/>
+        </linearGradient>
+        <radialGradient id="sunGlow">
+          <stop offset="0" stop-color="#FDE68A" stop-opacity=".95"/>
+          <stop offset=".25" stop-color="#FBBF24" stop-opacity=".45"/>
+          <stop offset="1" stop-color="#F59E0B" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#F6D8A3" stop-opacity="0"/>
+          <stop offset="1" stop-color="#F6D8A3" stop-opacity=".28"/>
+        </linearGradient>
+      </defs>
+      <rect width="1920" height="1080" fill="url(#sky)"/>
+      <g id="sun"><circle cx="1240" cy="640" r="520" fill="url(#sunGlow)"/><circle cx="1240" cy="640" r="74" fill="#FFF1C2"/></g>
+      <g id="ridges"></g>
+    </svg>
+  </div>
+  <div id="particles"></div>
+  <div id="dim"></div>
+
+  <!-- S1 -->
+  <section class="scene" id="s1">
+    <div class="wrap">
+      <div class="eyebrow"><span class="bar"></span><span class="t">Gruppo di Azione Locale · Sicilia</span><span class="bar"></span></div>
+      <h1 id="title1"></h1>
+      <div class="tag">Dal <em>2004</em>, lo sviluppo locale nel cuore dei Nebrodi</div>
+    </div>
+  </section>
+
+  <!-- S2 -->
+  <section class="scene" id="s2">
+    <div class="mapbox">
+      <svg class="map" id="map">
+        <defs>
+          <linearGradient id="landFill" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#14532D"/><stop offset="1" stop-color="#0B3B24"/>
+          </linearGradient>
+          <radialGradient id="nebGlow">
+            <stop offset="0" stop-color="#F59E0B" stop-opacity=".85"/>
+            <stop offset=".55" stop-color="#F59E0B" stop-opacity=".3"/>
+            <stop offset="1" stop-color="#F59E0B" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g id="mapzoom">
+          <g id="isles"></g>
+          <g id="neb"></g>
+          <g id="marks"></g>
+          <text class="sea-label" id="seaT">Mar Tirreno</text>
+        </g>
+      </svg>
+    </div>
+    <div class="right">
+      <div class="eyebrow"><span class="bar"></span>Il territorio</div>
+      <h2>Tra mare e montagna, nel nord-est della Sicilia</h2>
+      <div class="stats">
+        <div class="stat"><div class="n"><span class="cnt" data-to="42"></span></div><div class="l"><b>comuni</b>dell'area dei Nebrodi</div></div>
+        <div class="stat"><div class="n">≈<span class="cnt" data-to="149000"></span></div><div class="l"><b>abitanti</b>nell'area della strategia</div></div>
+        <div class="stat"><div class="n"><span class="cnt" data-to="141"></span></div><div class="l"><b>soci</b>46 pubblici e 95 privati</div></div>
+      </div>
+    </div>
+    <div class="src" style="left:72px;right:auto;bottom:84px">Fonti: PAL «Sistema Nebrodi», GeoGAL CREA</div>
+  </section>
+
+  <!-- S3 -->
+  <section class="scene" id="s3">
+    <div class="head">
+      <div class="eyebrow"><span class="bar"></span>L'approccio LEADER<span class="bar"></span></div>
+      <h2>Un partenariato che decide dal basso</h2>
+      <p>Il GAL riunisce istituzioni, imprese e associazioni: insieme progettano come investire le risorse europee per lo sviluppo rurale del territorio.</p>
+    </div>
+    <svg class="links" viewBox="0 0 1920 1080"><g fill="none" stroke="url(#lk)" stroke-width="3" stroke-linecap="round">
+      <defs><linearGradient id="lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs>
+      <path class="lk" d="M 459 800 C 459 860, 820 850, 900 905"/>
+      <path class="lk" d="M 960 800 L 960 878"/>
+      <path class="lk" d="M 1461 800 C 1461 860, 1100 850, 1020 905"/>
+    </g></svg>
+    <div class="cards">
+      <div class="card"><div class="ic">{{icon:landmark}}</div><h3>Enti pubblici</h3><p>Comuni ed enti del territorio dei Nebrodi</p></div>
+      <div class="card"><div class="ic">{{icon:handshake}}</div><h3>Soggetti privati</h3><p>Imprese, associazioni e realtà sociali</p></div>
+      <div class="card"><div class="ic">{{icon:euro}}</div><h3>Fondi europei</h3><p>FEASR e programmi regionali di sviluppo rurale</p></div>
+    </div>
+    <div class="pill"><span class="ic">{{icon:sprout}}</span>Strategia di Sviluppo Locale</div>
+  </section>
+
+  <!-- S4 -->
+  <section class="scene" id="s4">
+    <div class="rail" id="rail">
+      <div class="line-bg"></div><div class="line-fg" id="linefg"></div>
+    </div>
+    <div class="head">
+      <div class="eyebrow"><span class="bar"></span>La storia</div>
+      <h2>Vent'anni di progetti</h2>
+    </div>
+  </section>
+
+  <!-- S5 -->
+  <section class="scene" id="s5">
+    <div class="left">
+      <div class="eyebrow"><span class="bar"></span>Cibo e qualità</div>
+      <h2>Il cibo come identità del territorio</h2>
+      <p>Con il <b style="color:#F0FDF4;font-weight:500">Distretto del Cibo Nebrodi-Valdemone</b> le filiere agroalimentari lavorano in rete per crescere insieme.</p>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="n"><span class="cnt" data-to="220"></span></div><div class="l"><b>imprese</b> in rete nel distretto</div></div>
+      <div class="tile"><div class="n"><span class="cnt" data-to="10"></span></div><div class="l"><b>filiere</b> agroalimentari coinvolte</div></div>
+      <div class="tile"><div class="n">2019</div><div class="l">nasce il <b>primo distretto del cibo</b> in Sicilia</div></div>
+    </div>
+    <div class="badges">
+      <div class="badge"><div class="ic">{{icon:nut}}</div><div><h3>IGP Nocciola di Sicilia</h3><p>Candidatura coordinata dal GAL: nel 2025 il parere positivo della Regione.</p></div></div>
+      <div class="badge"><div class="ic">{{icon:award}}</div><div><h3>DOP Suino Nero dei Nebrodi</h3><p>Avviato il percorso per il riconoscimento europeo delle carni fresche e trasformate.</p></div></div>
+    </div>
+    <div class="note">Progetto operativo 03/2023 · con Università di Messina (Science4Life) e ITIS «E. Torricelli» di Sant'Agata di Militello</div>
+  </section>
+
+  <!-- S6 -->
+  <section class="scene" id="s6">
+    <svg class="net" id="net" viewBox="0 0 960 900"></svg>
+    <div class="right">
+      <div class="eyebrow"><span class="bar"></span>Energia e ambiente</div>
+      <h2>Rete CER Nebrodi</h2>
+      <p>Il GAL ha promosso la rete delle Comunità Energetiche Rinnovabili, anche solidali, per produrre e condividere energia pulita.</p>
+      <div class="big"><div class="n"><span class="cnt" data-to="16"></span></div><div class="l"><b>pensiline fotovoltaiche</b>una per Comune, con e-bike e stazioni di ricarica</div></div>
+      <div class="card"><div class="ic">{{icon:graduation-cap}}</div><div><h3>Scuola di alta formazione EMAS-Ecolabel</h3><p>Riconosciuta da ISPRA</p></div></div>
+    </div>
+  </section>
+
+  <!-- S7 -->
+  <section class="scene" id="s7">
+    <div class="head">
+      <div class="eyebrow"><span class="bar"></span>Comunità e turismo</div>
+      <h2>Reti e servizi per chi vive e visita i Nebrodi</h2>
+    </div>
+    <div class="cols">
+      <div class="card"><div class="ic">{{icon:chef-hat}}</div><h3>Rete Turistica del Gusto e dell'Accoglienza</h3><p>Operatori dell'ospitalità e dei prodotti tipici uniti per promuovere il territorio.</p>
+        <div class="kpi minis"><div><span class="ic">{{icon:utensils-crossed}}</span><div class="u">Gusto</div></div><div><span class="ic">{{icon:hotel}}</span><div class="u">Accoglienza</div></div><div><span class="ic">{{icon:route}}</span><div class="u">Itinerari</div></div></div></div>
+      <div class="card"><div class="ic">{{icon:monitor-smartphone}}</div><h3>Facilitazione digitale</h3><p>Centri di facilitazione PNRR per aiutare i cittadini a usare i servizi online.</p>
+        <div class="kpi"><div><div class="n"><span class="cnt" data-to="17"></span></div><div class="u">Comuni</div></div><div><div class="n"><span class="cnt" data-to="34"></span></div><div class="u">facilitatori</div></div><div><div class="n">≈<span class="cnt" data-to="12000"></span></div><div class="u">cittadini assistiti</div></div></div></div>
+      <div class="card"><div class="ic">{{icon:hand-coins}}</div><h3>Sostegno alle imprese</h3><p>Contributo straordinario durante la crisi pandemica e bandi per nuove attività.</p>
+        <div class="kpi"><div><div class="n">≈<span class="cnt" data-to="300"></span></div><div class="u">attività turistiche, commerciali e artigianali sostenute</div></div></div></div>
+    </div>
+  </section>
+
+  <!-- S8 -->
+  <section class="scene" id="s8">
+    <div class="left">
+      <div class="eyebrow"><span class="bar"></span>Il futuro · PAC 2023–2027</div>
+      <h2>Sistema Nebrodi <span>2023/2027</span></h2>
+      <p>La nuova Strategia di Sviluppo Locale, approvata dalla Regione Siciliana il 1° aprile 2025, guida i prossimi anni del GAL.</p>
+    </div>
+    <div class="money"><div class="ring"></div><div class="ring r2"></div>
+      <div class="k">Risorse per la strategia</div>
+      <div class="n"><span class="cnt" data-to="3"></span><small>mln €+</small></div>
+      <div class="l">oltre 3 milioni di euro dal Piano Strategico della PAC (LEADER)</div>
+    </div>
+    <div class="chips">
+      <div class="chip"><span class="ic">{{icon:compass}}</span>Turismo · DMO «Destinazione Nebrodi»</div>
+      <div class="chip"><span class="ic">{{icon:leaf}}</span>Sostenibilità ambientale</div>
+      <div class="chip"><span class="ic">{{icon:users}}</span>Inclusione sociale</div>
+      <div class="chip"><span class="ic">{{icon:zap}}</span>Transizione energetica e digitale</div>
+    </div>
+    <div class="quote">«<b>Governare dal basso</b>, progettare il futuro»</div>
+  </section>
+
+  <!-- S9 -->
+  <section class="scene" id="s9">
+    <div class="wrap">
+      <div class="eyebrow"><span class="bar"></span>Sviluppo locale dal 2004<span class="bar"></span></div>
+      <h1>GAL Nebrodi <span>Plus</span></h1>
+      <div class="meta"><span><span class="ic">{{icon:map-pin}}</span>Sant'Agata di Militello (ME)</span><span><span class="ic">{{icon:globe}}</span>galnebrodiplus.eu</span></div>
+    </div>
+    <div class="foot">Video informativo basato su fonti pubbliche: GAL Nebrodi Plus, PSR Sicilia, Regione Siciliana, GeoGAL CREA, stampa locale · dicembre 2026</div>
+  </section>
+
+  <div id="hud">
+    <div class="brand"><span class="ic">{{icon:mountain}}</span>GAL NEBRODI PLUS</div>
+    <div class="count"><b id="hudN">01</b> / 07</div>
+    <div class="chap" id="hudT">Il territorio</div>
+    <div class="track"><i id="hudBar"></i></div>
+  </div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+  <div id="wipe"><div class="w1"></div><div class="w2"></div></div>
+  <div id="fade"></div>
+</div>
+
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+const SICILY = {{SICILY}};
+const ICON_SUN = `{{icon:sun}}`;
+const ICON_BOLT = `{{icon:zap}}`;
+const TOTAL = 111;
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e;};
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+
+/* ---------- landscape ridges ---------- */
+const ridgeDefs=[
+  {y:640,amp:70,c:'#3E6B52',seed:3,o:.75,par:.15},
+  {y:700,amp:90,c:'#2A5A40',seed:11,o:.9,par:.3},
+  {y:770,amp:85,c:'#1B4A31',seed:19,o:1,par:.5},
+  {y:860,amp:70,c:'#0F3621',seed:29,o:1,par:.75},
+  {y:960,amp:55,c:'#07230F',seed:37,o:1,par:1},
+];
+const ridgesG=document.getElementById('ridges');
+const ridgeEls=ridgeDefs.map((d,i)=>{
+  const r=rnd(d.seed);const ph=[r()*6.28,r()*6.28,r()*6.28,r()*6.28];
+  let p=`M -200 1100 L -200 ${d.y}`;
+  for(let x=-200;x<=2400;x+=16){
+    const y=d.y-d.amp*(0.55*Math.sin(x/420+ph[0])+0.28*Math.sin(x/170+ph[1])+0.12*Math.sin(x/61+ph[2])+0.05*Math.sin(x/23+ph[3]));
+    p+=` L ${x} ${y.toFixed(1)}`;
+  }
+  p+=' L 2400 1100 Z';
+  const g=el('g',{},ridgesG);
+  el('path',{d:p,fill:d.c,opacity:d.o},g);
+  if(i<4) el('path',{d:p,fill:'url(#mist)'},g);
+  return g;
+});
+
+/* ---------- particles ---------- */
+const PN=46,parts=[],pr=rnd(99);
+const pWrap=document.getElementById('particles');
+for(let i=0;i<PN;i++){const e=document.createElement('i');const s=.35+pr()*.9;e.style.width=e.style.height=(4*s+2).toFixed(1)+'px';pWrap.appendChild(e);parts.push({e,x:pr()*1920,y:pr()*1080,v:10+pr()*26,a:pr()*6.28,w:20+pr()*60,o:.25+pr()*.55});}
+
+/* ---------- title split ---------- */
+const t1=document.getElementById('title1');
+'GAL Nebrodi Plus'.split('').forEach((c,i)=>{const s=document.createElement('span');s.className='ch'+(i>=12?' plus':'');s.textContent=c===' '?' ':c;t1.appendChild(s);});
+
+/* ---------- Sicily map ---------- */
+const M=SICILY.meta;
+const proj=(lon,lat)=>[(lon*M.k-M.minx)*M.s,(-lat-M.miny)*M.s];
+const isles=document.getElementById('isles');
+const islePaths=SICILY.paths.map(d=>el('path',{d,class:'isl'},isles));
+const map=document.getElementById('map');
+// fit main island
+let big=islePaths[0],bb=big.getBBox();
+islePaths.forEach(p=>{const b=p.getBBox();if(b.width*b.height>bb.width*bb.height){big=p;bb=b;}});
+const pad=40;map.setAttribute('viewBox',`${bb.x-pad} ${bb.y-150} ${bb.width+pad*2} ${bb.height+190}`);
+islePaths.forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.dataset.len=L;});
+const neb=document.getElementById('neb');
+const [nx,ny]=proj(14.62,37.93);
+const nebE=el('ellipse',{cx:nx,cy:ny,rx:150,ry:70,fill:'url(#nebGlow)',transform:`rotate(-8 ${nx} ${ny})`},neb);
+const nebLbl=el('text',{x:nx-70,y:ny+22,class:'mk-label','font-size':'18'},neb);nebLbl.textContent='Monti Nebrodi';nebLbl.setAttribute('style','font-size:19px;letter-spacing:.06em');
+const marks=document.getElementById('marks');
+const mkData=[{n:"Sant'Agata di Militello",s:'sede del GAL',lon:14.633,lat:38.068,dx:-12,dy:-22,anchor:'end'},{n:"Capo d'Orlando",s:'Centro Studi',lon:14.745,lat:38.153,dx:14,dy:-14,anchor:'start'}];
+const mkEls=mkData.map(m=>{const [x,y]=proj(m.lon,m.lat);const g=el('g',{},marks);
+  el('circle',{cx:x,cy:y,r:14,fill:'#F59E0B',opacity:.25,class:'halo'},g);
+  el('circle',{cx:x,cy:y,r:5.5,fill:'#FFF1C2',stroke:'#D97706','stroke-width':2.5},g);
+  const t=el('text',{x:x+m.dx,y:y+m.dy,class:'mk-label','text-anchor':m.anchor},g);t.textContent=m.n;
+  const s=el('text',{x:x+m.dx,y:y+m.dy+16,class:'mk-sub','text-anchor':m.anchor},g);s.textContent=m.s;
+  return g;});
+const sea=document.getElementById('seaT');{const [x,y]=proj(13.6,38.42);sea.setAttribute('x',x);sea.setAttribute('y',y);}
+const zoomOrigin=`${nx}px ${ny-40}px`;
+
+/* ---------- timeline nodes ---------- */
+const NODES=[
+ ['2004','Nasce il GAL',"Si costituisce l'Associazione GAL Nebrodi Plus, partenariato tra enti pubblici e soggetti privati."],
+ ['2012','PSL «NebroIdee»','Approvato il Piano di Sviluppo Locale della programmazione LEADER 2007–2013 (Asse IV del PSR Sicilia).'],
+ ['2014–22','PAL «Sistema Nebrodi»','La strategia della Misura 19 del PSR Sicilia: bandi per imprese, servizi, energia e patrimonio.'],
+ ['2019','Distretto del Cibo','Con altri GAL del territorio nasce il Distretto del Cibo Nebrodi-Valdemone: il primo in Sicilia.'],
+ ['Covid-19','Al fianco delle imprese','Contributo straordinario a circa 300 attività turistiche, commerciali e artigianali.'],
+ ['2024','Vent’anni di GAL',"Il 20 settembre, a Villa Piccolo di Capo d'Orlando, la festa del ventennale con sindaci e partner."],
+ ['2025','Nuova strategia','Approvato il PAL «Sistema Nebrodi 2023/2027». Francesco Calanna confermato presidente per il triennio 2025–2028.'],
+];
+const SP=580,X0=330;
+const rail=document.getElementById('rail');
+const nodeEls=NODES.map((n,i)=>{const d=document.createElement('div');d.className='node';d.style.left=(X0+i*SP)+'px';
+  d.innerHTML=`<div class="yr">${n[0]}</div><div class="dot"></div><div class="txt"><h3>${n[1]}</h3><p>${n[2]}</p></div>`;rail.appendChild(d);return d;});
+
+/* ---------- energy network ---------- */
+const net=document.getElementById('net');
+const C={x:470,y:450};const nr=rnd(5);const comuni=[];
+for(let i=0;i<16;i++){const a=i/16*Math.PI*2+ (nr()-.5)*.25;const R=(i%2? 250:360)+(nr()-.5)*50;comuni.push({x:C.x+Math.cos(a)*R,y:C.y+Math.sin(a)*R*.92});}
+const netLines=el('g',{},net),netNodes=el('g',{},net),netPulse=el('g',{},net);
+el('circle',{cx:C.x,cy:C.y,r:200,fill:'url(#sunGlow)',opacity:.55},net).id='netGlow';
+const linesEls=comuni.map((p,i)=>{
+  // ring links + spokes
+  const L=el('line',{x1:C.x,y1:C.y,x2:p.x,y2:p.y,stroke:'#34D399','stroke-opacity':.45,'stroke-width':2},netLines);
+  const len=Math.hypot(p.x-C.x,p.y-C.y);L.style.strokeDasharray=len;L.style.strokeDashoffset=len;return {L,len};});
+const ringEls=comuni.map((p,i)=>{const q=comuni[(i+2)%16];const L=el('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:'#34D399','stroke-opacity':.18,'stroke-width':1.5},netLines);const len=Math.hypot(q.x-p.x,q.y-p.y);L.style.strokeDasharray=len;L.style.strokeDashoffset=len;return {L,len};});
+const nodeDots=comuni.map(p=>{const g=el('g',{transform:`translate(${p.x} ${p.y})`},netNodes);const inner=el('g',{class:'nd'},g);
+  el('circle',{r:26,fill:'#0B3B24',stroke:'#34D399','stroke-width':2},inner);
+  const ic=el('g',{transform:'translate(-12 -12)'},inner);ic.innerHTML=ICON_BOLT.replace(/<svg[^>]*>/,'').replace('</svg>','');ic.setAttribute('stroke','#FBBF24');ic.setAttribute('fill','none');ic.setAttribute('stroke-width','2');ic.setAttribute('stroke-linecap','round');ic.setAttribute('stroke-linejoin','round');
+  return inner;});
+const hub=el('g',{transform:`translate(${C.x} ${C.y})`},net);const hubIn=el('g',{},hub);
+el('circle',{r:74,fill:'#D97706'},hubIn);
+const hic=el('g',{transform:'translate(-40 -40) scale(3.333)',stroke:'#1C1206',fill:'none','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'},hubIn);hic.innerHTML=ICON_SUN.replace(/<svg[^>]*>/,'').replace('</svg>','');
+const pulses=comuni.map(()=>el('circle',{r:5,fill:'#FDE68A',opacity:0},netPulse));
+net.insertBefore(document.getElementById('netGlow'),netLines);
+
+/* ---------- counters ---------- */
+const fmt=new Intl.NumberFormat('it-IT');
+const counters=[...document.querySelectorAll('.cnt')].map(e=>({e,to:+e.dataset.to,start:1e9,dur:1.8}));
+const ease=x=>x<=0?0:x>=1?1:1-Math.pow(2,-10*x);
+
+/* ---------- master timeline ---------- */
+gsap.defaults({ease:'expo.out',duration:1});
+gsap.set('#wipe div',{xPercent:-120,skewX:-14});
+const tl=gsap.timeline({paused:true});
+const scenes=[...document.querySelectorAll('.scene')];
+const show=(id,at)=>tl.set('#'+id,{opacity:1,visibility:'visible'},at);
+const hide=(id,at)=>tl.set('#'+id,{opacity:0,visibility:'hidden'},at);
+function wipe(at){ // screen fully covered at `at`
+  tl.fromTo('#wipe .w1',{xPercent:-120},{xPercent:0,duration:.55,ease:'expo.in'},at-.6)
+    .fromTo('#wipe .w2',{xPercent:-120},{xPercent:0,duration:.5,ease:'expo.in'},at-.5)
+    .to('#wipe .w2',{xPercent:120,duration:.7,ease:'expo.out'},at+.02)
+    .to('#wipe .w1',{xPercent:120,duration:.75,ease:'expo.out'},at+.08);
+}
+function count(sel,at,dur=1.8){document.querySelectorAll(sel).forEach((e,i)=>{const c=counters.find(c=>c.e===e);c.start=at+i*.25;c.dur=dur;});}
+const rise=(sel,at,o={})=>tl.from(sel,Object.assign({y:60,opacity:0,duration:1.1,stagger:.12},o),at);
+const bar=(sel,at)=>tl.from(sel,{scaleX:0,duration:.9,ease:'expo.inOut'},at);
+const CH=[[8,'Il territorio'],[20,"Cos'è un GAL"],[30,'La storia'],[54,'Cibo e qualità'],[67,'Energia e ambiente'],[79,'Comunità e turismo'],[91,'Il futuro']];
+
+// global
+tl.to('#fade',{opacity:0,duration:1.6,ease:'power2.out'},0);
+tl.set({},{},TOTAL);
+
+// S1 intro 0–8
+show('s1',0);
+tl.from('#sun',{y:260,duration:4.5,ease:'power3.out'},0);
+ridgeEls.forEach((g,i)=>tl.from(g,{y:380-i*30,duration:2.6,ease:'expo.out'},.15+i*.16));
+bar('#s1 .eyebrow .bar',1.8);
+rise('#s1 .eyebrow .t',1.9,{y:24});
+tl.from('#s1 h1 .ch',{y:110,rotateX:-70,opacity:0,duration:1.2,stagger:.045,ease:'expo.out'},2.3);
+rise('#s1 .tag',3.6,{y:30});
+tl.to('#s1 .wrap',{y:-40,opacity:0,duration:.8,ease:'power2.in'},7.0);
+tl.to('#dim',{opacity:1,duration:1.2,ease:'power2.inOut'},7.2);
+tl.to('#sun',{opacity:0,duration:1,ease:'power2.in'},7.2);
+wipe(8); hide('s1',8);
+
+// S2 territorio 8–20
+show('s2',8); tl.to('#hud',{opacity:1,duration:.6},8.3);
+islePaths.forEach((p,i)=>tl.to(p,{strokeDashoffset:0,duration:2.4,ease:'power2.inOut'},8.4+(i?0.3:0)));
+tl.from(islePaths,{fillOpacity:0,duration:1.2,ease:'power1.out'},9.8);
+tl.from('#neb',{opacity:0,scale:.4,transformOrigin:'50% 50%',duration:1.2},10.6);
+tl.from(mkEls,{opacity:0,y:-14,stagger:.25,duration:.9},11.2);
+tl.from('#seaT',{opacity:0,duration:1},11.0);
+bar('#s2 .eyebrow .bar',8.7); rise('#s2 .eyebrow',8.7,{y:20});
+rise('#s2 h2',9.0);
+rise('#s2 .stat',10.2,{stagger:.45});
+count('#s2 .cnt',10.4,2.0);
+rise('#s2 .src',12,{y:10});
+tl.to('#mapzoom',{scale:2.1,svgOrigin:`${nx} ${ny-30}`,duration:4.5,ease:'power2.inOut'},14.2);
+tl.to('#s2 .right, #s2 .src',{opacity:0,x:40,duration:.6,ease:'power2.in'},19.2);
+wipe(20); hide('s2',20);
+
+// S3 GAL 20–30
+show('s3',20);
+bar('#s3 .eyebrow .bar',20.3); rise('#s3 .eyebrow',20.3,{y:20});
+rise('#s3 h2',20.5); rise('#s3 .head p',21.0,{y:30});
+rise('#s3 .card',22.0,{y:80,stagger:.2,duration:1.2});
+document.querySelectorAll('#s3 .lk').forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;});
+tl.to('#s3 .lk',{strokeDashoffset:0,duration:1.1,stagger:.12,ease:'power2.inOut'},24.2);
+tl.from('#s3 .pill',{opacity:0,scale:.7,duration:1,ease:'back.out(1.8)'},25.2);
+tl.to('#s3 .head, #s3 .cards, #s3 .links, #s3 .pill',{opacity:0,y:-30,duration:.6,ease:'power2.in',stagger:.05},29.0);
+wipe(30); hide('s3',30);
+
+// S4 storia 30–54
+show('s4',30);
+bar('#s4 .eyebrow .bar',30.3); rise('#s4 .eyebrow',30.3,{y:20}); rise('#s4 h2',30.5);
+const FOCUS=1000; // screen x where active node sits
+tl.set('#rail',{x:FOCUS-X0+700},30);
+tl.to('#rail',{x:FOCUS-X0,duration:1.6,ease:'expo.out'},30.3);
+nodeEls.forEach((n,i)=>{
+  const at=31.2+i*3.1;
+  const tgt=FOCUS-(X0+i*SP);
+  if(i>0) tl.to('#rail',{x:Math.max(tgt, 1360-(X0+6*SP)),duration:1.3,ease:'expo.inOut'},at-.2);
+  tl.to('#linefg',{scaleX:(X0+i*SP)/4800,duration:1.1,ease:'power2.inOut'},at-.2);
+  tl.from(n.querySelector('.dot'),{scale:0,duration:.7,ease:'back.out(2.4)'},at+.6);
+  tl.from(n.querySelector('.yr'),{y:50,opacity:0,duration:1},at+.6);
+  tl.from(n.querySelectorAll('.txt > *'),{y:30,opacity:0,stagger:.12,duration:1},at+.8);
+  if(i>0) tl.to(nodeEls[i-1],{opacity:.38,duration:.8,ease:'power1.out'},at+.4);
+  if(i>1) tl.to(nodeEls[i-2],{opacity:0,duration:.6,ease:'power1.out'},at-.2);
+});
+tl.to('#linefg',{scaleX:1,duration:2.5,ease:'power1.in'},52.0);
+tl.to('#s4 .head, #rail',{opacity:0,duration:.6,ease:'power2.in'},53.2);
+wipe(54); hide('s4',54);
+
+// S5 cibo 54–67
+show('s5',54);
+bar('#s5 .eyebrow .bar',54.3); rise('#s5 .eyebrow',54.3,{y:20});
+rise('#s5 h2',54.5); rise('#s5 .left p',55.0,{y:30});
+rise('#s5 .tile',55.6,{y:70,stagger:.18});
+count('#s5 .cnt',55.8,2.0);
+rise('#s5 .badge',58.6,{y:70,stagger:.25,duration:1.2});
+tl.from('#s5 .badge .ic',{rotate:-25,scale:.5,stagger:.25,duration:1,ease:'back.out(2)'},58.8);
+rise('#s5 .note',60.0,{y:16});
+tl.to('#s5 .left, #s5 .tiles, #s5 .badges, #s5 .note',{opacity:0,y:-30,duration:.6,stagger:.05,ease:'power2.in'},66.0);
+wipe(67); hide('s5',67);
+
+// S6 energia 67–79
+show('s6',67);
+tl.from(hubIn,{scale:0,duration:1.1,ease:'back.out(1.7)'},67.3);
+tl.from('#netGlow',{opacity:0,duration:1.5},67.4);
+linesEls.forEach((o,i)=>tl.to(o.L,{strokeDashoffset:0,duration:.9,ease:'power2.out'},68.0+i*.08));
+nodeDots.forEach((d,i)=>tl.from(d,{scale:0,opacity:0,duration:.8,ease:'back.out(2)'},68.5+i*.08));
+ringEls.forEach((o,i)=>tl.to(o.L,{strokeDashoffset:0,duration:1.2,ease:'power1.inOut'},70.0+i*.05));
+bar('#s6 .eyebrow .bar',67.6); rise('#s6 .eyebrow',67.6,{y:20});
+rise('#s6 h2',67.8); rise('#s6 .right>p',68.3,{y:30});
+rise('#s6 .big',69.6,{y:50}); count('#s6 .cnt',69.8,1.6);
+rise('#s6 .card',71.4,{y:50});
+tl.to('#s6 .right, #net',{opacity:0,duration:.6,ease:'power2.in'},78.2);
+wipe(79); hide('s6',79);
+
+// S7 comunità 79–91
+show('s7',79);
+bar('#s7 .eyebrow .bar',79.3); rise('#s7 .eyebrow',79.3,{y:20});
+rise('#s7 h2',79.5);
+rise('#s7 .card',80.4,{y:90,stagger:.22,duration:1.2});
+tl.from('#s7 .kpi',{opacity:0,y:20,stagger:.22,duration:.9},81.6);
+count('#s7 .cnt',81.8,2.2);
+tl.to('#s7 .head, #s7 .cols',{opacity:0,y:-30,duration:.6,stagger:.06,ease:'power2.in'},90.0);
+wipe(91); hide('s7',91);
+
+// S8 futuro 91–103
+show('s8',91);
+bar('#s8 .eyebrow .bar',91.3); rise('#s8 .eyebrow',91.3,{y:20});
+rise('#s8 h2',91.5,{y:80}); rise('#s8 .left p',92.1,{y:30});
+tl.from('#s8 .money',{opacity:0,x:120,duration:1.3},92.6);
+tl.from('#s8 .money .ring',{scale:.4,opacity:0,duration:2,stagger:.2,ease:'expo.out'},92.9);
+count('#s8 .cnt',93.2,1.6);
+rise('#s8 .chip',94.6,{y:40,stagger:.15});
+tl.from('#s8 .quote',{opacity:0,y:30,duration:1.2},96.4);
+tl.to('#s8 .left, #s8 .money, #s8 .chips, #s8 .quote',{opacity:0,y:-30,duration:.6,stagger:.05,ease:'power2.in'},102.0);
+tl.to('#hud',{opacity:0,duration:.5},102.4);
+wipe(103); hide('s8',103);
+
+// S9 outro 103–111
+show('s9',103);
+tl.set('#dim',{opacity:.35},103);
+tl.set('#sun',{opacity:1},103);
+tl.fromTo('#sun',{y:60},{y:-20,duration:8,ease:'none'},103);
+ridgeEls.forEach((g,i)=>tl.fromTo(g,{y:120-i*15},{y:0,duration:2.4,ease:'expo.out'},103+i*.08));
+bar('#s9 .eyebrow .bar',103.6); rise('#s9 .eyebrow',103.6,{y:20});
+rise('#s9 h1',103.8,{y:70,duration:1.4});
+rise('#s9 .meta > span',104.6,{y:30,stagger:.18});
+rise('#s9 .foot',105.6,{y:10});
+tl.to('#fade',{opacity:1,duration:1.4,ease:'power2.in'},109.4);
+
+/* ---------- per-frame procedural layer ---------- */
+const hudN=document.getElementById('hudN'),hudT=document.getElementById('hudT'),hudBar=document.getElementById('hudBar');
+function frame(t){
+  // ridge drift
+  ridgeEls.forEach((g,i)=>{g.firstChild.setAttribute('transform',`translate(${(-t*ridgeDefs[i].par*6).toFixed(2)} 0)`); if(g.childNodes[1]) g.childNodes[1].setAttribute('transform',`translate(${(-t*ridgeDefs[i].par*6).toFixed(2)} 0)`);});
+  // particles
+  parts.forEach(p=>{const y=((p.y-p.v*t)%1180+1180)%1180-50;const x=p.x+Math.sin(t*.4+p.a)*p.w;const tw=.6+.4*Math.sin(t*1.3+p.a*3);p.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;p.e.style.opacity=(p.o*tw).toFixed(3);});
+  // counters
+  counters.forEach(c=>{const v=c.to*ease((t-c.start)/c.dur);c.e.textContent=fmt.format(c.to>=100?Math.round(v/ (c.to>=10000?100:1))*(c.to>=10000?100:1):Math.round(v));});
+  // nebrodi glow pulse + halo
+  nebE.setAttribute('opacity',(.75+.25*Math.sin(t*2.2)).toFixed(3));
+  document.querySelectorAll('#marks .halo').forEach((h,i)=>{const k=((t*0.8+i*.5)%1);h.setAttribute('r',(8+k*22).toFixed(2));h.setAttribute('opacity',(.45*(1-k)).toFixed(3));});
+  // energy pulses
+  if(t>69&&t<79){comuni.forEach((p,i)=>{const k=((t-69)*.55+i*.137)%1;const pu=pulses[i];pu.setAttribute('cx',(C.x+(p.x-C.x)*k).toFixed(1));pu.setAttribute('cy',(C.y+(p.y-C.y)*k).toFixed(1));pu.setAttribute('opacity',(Math.sin(k*Math.PI)*.95).toFixed(3));});}
+  else pulses.forEach(p=>p.setAttribute('opacity',0));
+  hubIn.parentNode.setAttribute('transform',`translate(${C.x} ${C.y}) rotate(${(t*12)%360})`);
+  // HUD
+  let ci=0;CH.forEach((c,i)=>{if(t>=c[0])ci=i;});
+  hudN.textContent=String(ci+1).padStart(2,'0');hudT.textContent=CH[ci][1];
+  hudBar.style.transform=`scaleX(${Math.min(1,Math.max(0,(t-8)/(103-8))).toFixed(4)})`;
+  // grain jitter
+  document.getElementById('grain').style.transform=`translate(${(Math.floor(t*24)*37%20)-10}px,${(Math.floor(t*24)*53%20)-10}px)`;
+}
+window.renderAt=t=>{tl.seek(t,false);frame(t);};
+window.TOTAL=TOTAL;
+renderAt(0);
+window.READY=document.fonts.ready.then(()=>true);
+</script>
+</body>
+</html>
