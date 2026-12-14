@@ -1,0 +1,9 @@
+# generated / heavy files
+build/node_modules/
+build/index.html
+build/package-lock.json
+build/fonts/raw.css
+build/noise.b64
+assets/
+*.wav
+*.mp4
